@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
-  # root "application#hello"
-  root "application#goodbye"
+  root "books#index"
+
+  resources :books do
+    resources :notes, only: %i[create destroy]
+  end
+
+  resources :reviews, only: %i[index show]
 end

@@ -1,0 +1,46 @@
+<div class="page-header">
+  <h1>本棚</h1>
+  <%= link_to "+ 本を追加", new_book_path, class: "btn btn-primary" %>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num"><%= @books.count %></div>
+    <div class="stat-label">冊の本</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><%= Note.joins(:book).where(books: { id: @books }).count %></div>
+    <div class="stat-label">件のメモ</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><%= ReviewLog.count %></div>
+    <div class="stat-label">回の復習</div>
+  </div>
+</div>
+
+<% if @books.any? %>
+  <div class="book-grid">
+    <% @books.each do |book| %>
+      <div class="card">
+        <div class="card-title"><%= link_to book.title, book, style: "color: #2c3e30; text-decoration: none;" %></div>
+        <div class="card-meta">
+          <%= book.author.presence || "著者不明" %>
+          <% if book.read_at %>
+            &nbsp;·&nbsp;<%= book.read_at.strftime("%Y年%-m月%-d日") %> 読了
+          <% end %>
+        </div>
+        <% if book.rating %>
+          <div class="stars"><%= book.rating_stars %></div>
+        <% end %>
+        <div style="margin-top: 10px; font-size: 0.85rem; color: #888;">
+          メモ <%= book.notes.count %> 件
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <p>まだ本が登録されていません。</p>
+    <%= link_to "最初の本を追加する", new_book_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

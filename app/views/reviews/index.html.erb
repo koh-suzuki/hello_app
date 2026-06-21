@@ -1,0 +1,45 @@
+<h1>今日の復習</h1>
+
+<% if @notes.any? %>
+  <p style="color: #888; margin-bottom: 20px; font-size: 0.9rem;">
+    <%= @notes.count %> 件のメモが復習を待っています。カードをタップして覚えているか確認しましょう。
+  </p>
+
+  <% @notes.each do |note| %>
+    <div class="card" style="border-left: 4px solid #3d5a47;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+        <div>
+          <span style="font-weight: 600; font-size: 0.9rem; color: #3d5a47;"><%= note.book.title %></span>
+          <% if note.note_type.present? %>
+            <% tag_label = { "quote" => "引用", "insight" => "気づき", "summary" => "まとめ", "action" => "行動" }[note.note_type] %>
+            <span class="tag tag-<%= note.note_type %>" style="margin-left: 8px;"><%= tag_label %></span>
+          <% end %>
+        </div>
+        <span style="font-size: 0.8rem; color: #bbb;">
+          <% if note.last_reviewed_at %>
+            最終復習: <%= note.last_reviewed_at.strftime("%-m/%-d") %>
+          <% else %>
+            未復習
+          <% end %>
+        </span>
+      </div>
+
+      <div style="font-size: 1rem; line-height: 1.7; white-space: pre-wrap; margin-bottom: 16px;"><%= note.content %></div>
+
+      <div style="display: flex; gap: 12px;">
+        <%= button_to "覚えていた ✓", review_path(note, remembered: true), method: :get,
+              class: "btn btn-primary",
+              data: { turbo: false } %>
+        <%= button_to "もう一度復習 →", review_path(note, remembered: false), method: :get,
+              class: "btn btn-secondary",
+              data: { turbo: false } %>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <div class="empty-state">
+    <p style="font-size: 1.1rem; margin-bottom: 8px;">今日の復習は完了しました！</p>
+    <p>メモを追加すると復習リストに表示されます。</p>
+    <%= link_to "本棚を見る", root_path, class: "btn btn-primary", style: "margin-top: 16px;" %>
+  </div>
+<% end %>

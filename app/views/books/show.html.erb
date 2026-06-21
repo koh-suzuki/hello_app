@@ -1,0 +1,99 @@
+<div style="margin-bottom: 8px;">
+  <%= link_to "← 本棚に戻る", root_path, style: "font-size: 0.9rem; color: #3d5a47;" %>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div>
+      <h1 style="margin-bottom: 4px;"><%= @book.title %></h1>
+      <div class="card-meta" style="font-size: 0.95rem;">
+        <%= @book.author.presence || "著者不明" %>
+        <% if @book.read_at %>
+          &nbsp;·&nbsp;<%= @book.read_at.strftime("%Y年%-m月%-d日") %> 読了
+        <% end %>
+      </div>
+      <% if @book.rating %>
+        <div class="stars" style="font-size: 1.2rem; margin-top: 4px;"><%= @book.rating_stars %></div>
+      <% end %>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <%= link_to "編集", edit_book_path(@book), class: "btn btn-secondary btn-sm" %>
+      <%= button_to "削除", @book, method: :delete, class: "btn btn-danger btn-sm",
+            data: { confirm: "この本とメモをすべて削除しますか？" } %>
+    </div>
+  </div>
+
+  <% if @book.memo.present? %>
+    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee;">
+      <div style="font-size: 0.85rem; font-weight: 600; color: #888; margin-bottom: 6px;">感想・まとめ</div>
+      <p style="font-size: 0.95rem; white-space: pre-wrap;"><%= @book.memo %></p>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <h2>メモを追加</h2>
+  <%= form_with model: [@book, @new_note] do |f| %>
+    <% if @new_note.errors.any? %>
+      <div class="error-list">
+        <ul>
+          <% @new_note.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field-group">
+      <%= f.label :content, "メモ・引用・気づき" %>
+      <%= f.text_area :content, placeholder: "ここに書き留めておきたい内容を..." %>
+    </div>
+
+    <div style="display: flex; gap: 16px;">
+      <div class="field-group" style="flex: 1;">
+        <%= f.label :note_type, "種類" %>
+        <%= f.select :note_type,
+              [["引用", "quote"], ["気づき", "insight"], ["まとめ", "summary"], ["行動", "action"]],
+              { include_blank: "選択..." },
+              class: "" %>
+      </div>
+      <div class="field-group" style="flex: 1;">
+        <%= f.label :page_number, "ページ番号（任意）" %>
+        <%= f.number_field :page_number, placeholder: "例: 42" %>
+      </div>
+    </div>
+
+    <%= f.submit "メモを保存", class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="note-list">
+  <h2><%= @book.notes.count %> 件のメモ</h2>
+
+  <% if @notes.any? %>
+    <% @notes.each do |note| %>
+      <div class="note-item">
+        <% if note.note_type.present? %>
+          <% tag_class = "tag-#{note.note_type}" %>
+          <% tag_label = { "quote" => "引用", "insight" => "気づき", "summary" => "まとめ", "action" => "行動" }[note.note_type] %>
+          <span class="tag <%= tag_class %>"><%= tag_label %></span>
+        <% end %>
+        <div class="note-content" style="margin-top: 6px;"><%= note.content %></div>
+        <div class="note-footer">
+          <% if note.page_number %>
+            <span>p.<%= note.page_number %></span>
+          <% end %>
+          <span>復習 <%= note.review_count %> 回</span>
+          <span style="margin-left: auto;">
+            <%= button_to "削除", book_note_path(@book, note), method: :delete, class: "btn btn-danger btn-sm",
+                  data: { confirm: "このメモを削除しますか？" } %>
+          </span>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <p>まだメモがありません。上のフォームから追加できます。</p>
+    </div>
+  <% end %>
+</div>

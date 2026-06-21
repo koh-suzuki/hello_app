@@ -1,0 +1,45 @@
+<%= form_with model: book do |f| %>
+  <% if book.errors.any? %>
+    <div class="error-list">
+      <ul>
+        <% book.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field-group">
+    <%= f.label :title, "タイトル *" %>
+    <%= f.text_field :title, placeholder: "例: 思考の整理学" %>
+  </div>
+
+  <div class="field-group">
+    <%= f.label :author, "著者" %>
+    <%= f.text_field :author, placeholder: "例: 外山滋比古" %>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div class="field-group" style="flex: 1;">
+      <%= f.label :read_at, "読了日" %>
+      <%= f.date_field :read_at %>
+    </div>
+    <div class="field-group" style="flex: 1;">
+      <%= f.label :rating, "評価" %>
+      <%= f.select :rating,
+            [["★☆☆☆☆ (1)", 1], ["★★☆☆☆ (2)", 2], ["★★★☆☆ (3)", 3],
+             ["★★★★☆ (4)", 4], ["★★★★★ (5)", 5]],
+            { include_blank: "評価なし" } %>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <%= f.label :memo, "感想・まとめ" %>
+    <%= f.text_area :memo, placeholder: "この本から学んだこと、全体の感想..." %>
+  </div>
+
+  <div style="display: flex; gap: 12px;">
+    <%= f.submit book.persisted? ? "更新する" : "登録する", class: "btn btn-primary" %>
+    <%= link_to "キャンセル", book.persisted? ? book : root_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
